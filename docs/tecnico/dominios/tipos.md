@@ -78,7 +78,10 @@ O seletor usa 47 ícones da biblioteca React Icons (`react-icons/fa6` e
 os componentes são importados explicitamente, sem carregar dinamicamente um ícone
 informado pela API. Identificadores de exemplo por contexto: Trabalho
 `FaBriefcase`, Físico `FaDumbbell`, Espiritual `GiMeditation`, Pessoal `FaUser`,
-Dojo/MTAI `GiKimono`, Estudos `FaGraduationCap`. A lista completa por contexto
+Estudos `FaGraduationCap`. O antigo grupo Dojo/MTAI foi desfeito sem mudar
+identificadores: `GiKimono` e `GiBlackBelt` estão em Físico, `FaToriiGate` em
+Espiritual e `FaBullseye`, `FaShieldHalved` e `FaMedal` em Pessoal; nomes de
+artes marciais sugerem Físico. A lista completa por contexto
 está em [Tipos: ícones](../../funcional/tipos.md#ícones).
 
 `task_types.icon` armazena o identificador textual ou `null` (automático).

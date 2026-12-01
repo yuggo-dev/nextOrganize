@@ -13,7 +13,7 @@ habituais**; no código e na API continuam "regulares" (`recurrence` `daily` ou
 | Camada | Arquivo ou pasta | Papel |
 | --- | --- | --- |
 | Apresentação | `client/src/domains/tasks/Dashboard.jsx` | Compor resumo, seleção de data, filtros e ações |
-| Apresentação | `client/src/domains/tasks/PerformanceDashboard.jsx` | Indicadores, filtros de período e gráficos de desempenho; painel Hábitos (`HabitsPanel`) |
+| Apresentação | `client/src/domains/tasks/PerformanceDashboard.jsx` | Dashboard de desempenho (`Kpi`, `Card`, `Spark`, `Delta`): indicadores, atividade por semana, foco agora, hábitos e temas, com filtro de período e abas no celular |
 | Apresentação | `components/Calendar.jsx` | Mês de 42 células com um card por pontual, no estilo do calendário da Apple (habituais ficam fora); com um tipo filtrado, marcadores de ícone por tipo, habituais inclusive |
 | Apresentação | `components/TaskList.jsx` | Lista com rolagem interna: regulares e depois pontuais, com subtítulos discretos |
 | Apresentação | `components/TaskDialog.jsx` | Cadastro e edição em janela: Pontual/Habitual, título, tipo, prioridade, data, horário (de conclusão ou de notificação), repetição e escolha de atraso |
@@ -55,7 +55,13 @@ conforme a largura do dia.
 Os indicadores são calculados no frontend a partir das tarefas retornadas pela
 API autenticada. `buildPerformance` (`model/performance.js`) recebe só as
 pontuais; `buildHabits(tasks, now, windowDays = 28)` (`model/habits.js`) calcula
-o painel Hábitos sem depender do filtro de período. O agrupamento por tipo
+a tabela de hábitos sem depender do filtro de período. `model/insights.js` calcula o resto do dashboard: `buildFocus` (pendências
+ordenadas por urgência), `buildActivity` (concluídas por dia e por semana em 12
+semanas, separando pontuais e hábitos, sequências, média e comparação de 4
+semanas), `buildThemes` (grade de 28 dias por
+tipo, somando pontuais e hábitos) e `buildHabitInsights` (variação, em risco,
+mais fraco e check-ins). Como não existe data de conclusão gravada, pontuais
+contam pela data de prazo. `buildPerformance` não é mais usado pela tela. O agrupamento por tipo
 preserva `category_icon` como `icon` para apresentar a escolha cadastrada.
 
 ### Pontos da semana

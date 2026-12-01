@@ -10,8 +10,8 @@ faz e como usá-lo; os detalhes de cada tela estão em [Agenda](agenda.md),
 - Cadastro, login e saída, com tarefas e tipos próprios para cada conta.
 - Resumo de tarefas para hoje, nos próximos sete dias e em aberto.
 - Calendário com marcações coloridas e listagem das tarefas do dia selecionado, inicialmente o dia atual.
-- Cadastro por janela aberta no botão **Nova tarefa**, com título, tipo, prioridade e data. Pontuais podem ter horário de conclusão ou não; regulares têm horário de notificação opcional (os lembretes ainda não são enviados).
-- Tipos personalizados com nome, cor e ícone, criados em **Tipos → Novo tipo** ou durante o cadastro de uma tarefa e editáveis em **Tipos → Personalizar tipos**.
+- Cadastro por janela aberta no botão **Adicionar** do título da lista (ou tocando de novo no dia selecionado do calendário), já com a data do dia, com título, tipo, prioridade e data. Pontuais podem ter horário de conclusão ou não; regulares têm horário de notificação opcional (os lembretes ainda não são enviados).
+- Tipos personalizados com nome, cor e ícone, criados em **Novo tipo** ou durante o cadastro de uma tarefa e editáveis em **Editar tipos**, os dois no título **Tipos** acima dos tipos do calendário.
 - Edição de tarefas (título, tipo, prioridade, data e horário) pelo menu `⋯` do card.
 - Tarefas de hoje priorizadas na ordenação e atrasadas com selo **Atrasada** e contagem no atalho **Em aberto**. Cada atividade escolhe se um dia passado sem conclusão fica **Atrasada** ou só **Não feita**.
 - Conclusão, reabertura, exclusão, filtro por tipo e opção de ocultar concluídas.
@@ -25,8 +25,8 @@ faz e como usá-lo; os detalhes de cada tela estão em [Agenda](agenda.md),
 ## Como usar
 
 1. Crie sua conta com nome (até 100 caracteres), e-mail e senha de 8 a 128 caracteres ou entre com uma conta existente.
-2. Clique em **Nova tarefa** e informe título, tipo, prioridade e data; numa pontual, escolha **Com** ou **Sem** horário.
-3. Use **Tipos → Novo tipo** para criar categorias como Trabalho, Físico e Alimentação com suas próprias cores e ícones.
+2. Escolha o dia e clique em **Adicionar** no título da lista (ou de novo no dia selecionado do calendário), e informe título, tipo, prioridade e data; numa pontual, escolha **Com** ou **Sem** horário.
+3. Use **Novo tipo**, acima dos tipos do calendário, para criar categorias como Trabalho, Físico e Alimentação com suas próprias cores e ícones.
 4. Selecione um dia no calendário para consultar suas tarefas. Os atalhos **Hoje**, **7 dias** e **Em aberto** da barra da agenda abrem as respectivas listas.
 5. Use a caixa de seleção para concluir ou reabrir uma tarefa. Pendências que passaram do prazo recebem o selo **Atrasada** e são contadas em **Em aberto**.
 6. Role a lista ao lado do calendário para acessar as demais tarefas.

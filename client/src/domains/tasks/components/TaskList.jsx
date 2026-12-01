@@ -179,8 +179,8 @@ export default function TaskList({
           <div className="empty-state" role="status">
             <span className="empty-symbol" aria-hidden="true">{searching ? "⌕" : "✓"}</span>
             <h3>{searching ? "Nenhuma atividade encontrada" : "Agenda livre por aqui"}</h3>
-            <p>{searching ? "Tente outro título ou tipo de tarefa." : "Adicione uma tarefa para organizar seu dia."}</p>
-            {!searching && <button type="button" onClick={onAdd}><FiPlus aria-hidden="true" /> Nova tarefa</button>}
+            <p>{searching ? "Tente outro título ou tipo de tarefa." : "Use o botão Adicionar acima para criar uma tarefa neste dia."}</p>
+            {!searching && onAdd && <button type="button" onClick={onAdd}><FiPlus aria-hidden="true" /> Nova tarefa</button>}
           </div>
         )}
     </div>

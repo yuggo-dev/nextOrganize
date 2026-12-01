@@ -1,4 +1,4 @@
-import { FiPlus, FiTag, FiSliders, FiCalendar, FiLayers, FiCheckSquare, FiSearch, FiSun, FiLogOut, FiHome, FiBarChart2, FiChevronDown, FiFilter } from "react-icons/fi";
+import { FiPlus, FiSliders, FiCalendar, FiLayers, FiCheckSquare, FiSearch, FiSun, FiLogOut, FiHome, FiBarChart2, FiFilter } from "react-icons/fi";
 import TypeIcon from "../task-types/icons.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useTasks } from "./hooks/useTasks.js";
@@ -63,6 +63,15 @@ export default function Dashboard({ user, onLogout, loggingOut, sessionError }) 
     setMonth(new Date(year, month - 1, day));
     setFilter("day");
   };
+
+  // Nova tarefa já no dia escolhido: a janela usa o dia selecionado como data.
+  const addOn = date => { selectDay(date); setDialog("task"); };
+  const addDay = filter === "day" ? selected : today;
+  const addDayLabel = (() => {
+    const relative = relativeDayLabel(addDay, now);
+    if (relative === "Hoje" || relative === "Amanhã" || relative === "Ontem") return relative.toLocaleLowerCase("pt-BR");
+    return new Date(`${addDay}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" }).replaceAll(".", "");
+  })();
 
   const act = async (task, action) => {
     setError("");
@@ -131,16 +140,6 @@ export default function Dashboard({ user, onLogout, loggingOut, sessionError }) 
           <SelectedDayLine selected={selected} today={today} className="topbar-day-line" />
         </div>
       </div>
-      <div className="agenda-actions">
-        <details className="agenda-type-menu" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
-          <summary aria-label="Tipos" title="Tipos"><FiTag aria-hidden="true" /> <span className="action-label">Tipos</span> <FiChevronDown aria-hidden="true" /></summary>
-          <div className="agenda-type-options">
-            <button type="button" disabled={loading || !types.length} onClick={event => { event.currentTarget.closest("details").open = false; setDialog("manage-types"); }}><FiSliders aria-hidden="true" /> Personalizar tipos</button>
-            <button type="button" disabled={loading} onClick={event => { event.currentTarget.closest("details").open = false; setDialog("type"); }}><FiPlus aria-hidden="true" /> Novo tipo</button>
-          </div>
-        </details>
-        <button type="button" className="main" disabled={loading} aria-label="Nova tarefa" title="Nova tarefa" onClick={() => setDialog("task")}><FiPlus aria-hidden="true" /> <span className="action-label">Nova tarefa</span></button>
-      </div>
     </header>
 
     <div className="workspace agenda-workspace">
@@ -162,8 +161,10 @@ export default function Dashboard({ user, onLogout, loggingOut, sessionError }) 
         </label>
       </div>
       <Calendar types={types} selectedType={typeFilter} onTypeFilter={setTypeFilter}
+        onNewType={loading ? undefined : () => setDialog("type")} onManageTypes={loading || !types.length ? undefined : () => setDialog("manage-types")}
         collapsed={calendarCollapsed} closing={calendarClosing} onToggleCollapsed={toggleCalendar} month={month} selected={selected} today={today} tasks={calendarTasks.filter(matchesFilters)} onMonthChange={setMonth}
-        onSelect={value => { selectDay(value); closeCalendar(); }} />
+        onSelect={value => { selectDay(value); closeCalendar(); }}
+        onAdd={value => { closeCalendar(); addOn(value); }} />
       {/* No celular o calendário abre como uma aba sobre a lista; tocar fora fecha. */}
       {!calendarCollapsed && <button type="button" className={`calendar-scrim${calendarClosing ? " is-closing" : ""}`} aria-label="Fechar calendário" tabIndex={-1} onClick={closeCalendar} />}
       <section className="day-panel panel" aria-label="Lista de tarefas">
@@ -176,21 +177,25 @@ export default function Dashboard({ user, onLogout, loggingOut, sessionError }) 
               <button type="button" className="back-to-today" onClick={() => selectDay(today)}>Voltar para hoje</button>
             </p>}
           </div>
-          <span className="task-count">{visible.length}</span>
+          <div className="day-heading-actions">
+            <button type="button" className="add-on-day" disabled={loading} onClick={() => addOn(addDay)}
+              title={`Nova tarefa para ${addDayLabel}`}><FiPlus aria-hidden="true" /><span>Adicionar <b>{addDayLabel}</b></span></button>
+            <span className="task-count">{visible.length}</span>
+          </div>
         </div>
         <div className="list-filters">{/* Filtro por tipo da lista: só no celular; no computador os tipos ficam no topo do calendário. */}<div className={`type-filter-control${typeFilter ? " is-active" : ""}`}>{typeFilter ? <TypeIcon icon={types.find(type => String(type.id) === typeFilter)?.icon} name={types.find(type => String(type.id) === typeFilter)?.name} /> : <FiFilter aria-hidden="true" />}<select aria-label="Filtrar por tipo" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
           <option value="">Todos os tipos</option>{types.map(type => <option key={type.id} value={type.id}>{type.name}</option>)}
-        </select></div><label><input type="checkbox" checked={hideDone} onChange={event => setHideDone(event.target.checked)} />Ocultar concluídas</label></div>
+        </select></div><button type="button" className="manage-types-button" disabled={loading} aria-label="Novo tipo ou editar tipos" title="Novo tipo ou editar tipos" onClick={() => setDialog("manage-types")}><FiSliders aria-hidden="true" /></button><label><input type="checkbox" checked={hideDone} onChange={event => setHideDone(event.target.checked)} />Ocultar concluídas</label></div>
         <TaskList progressTasks={filter === "day" ? expandRecurringTasks(records, selected, selected, now).filter(task => task.due === selected &&
           (!typeFilter || String(task.type_id) === typeFilter) && (!query || `${task.title} ${task.category}`.toLocaleLowerCase("pt-BR").includes(query))) : undefined} tasks={visible} now={now} loading={loading} searching={!!query} singleDay={filter === "day"}
           viewKey={`${selected}:${filter}:${typeFilter}:${hideDone}:${query}`}
           onEdit={task => { const record = records.find(item => item.id === (task.source_id || task.id)); if (record) setDialog({ task: record, occurrenceDate: task.due }); }}
           pendingIds={pendingIds} onToggle={task => act(task, toggleTask)} onDelete={task => act(task, deleteTask)}
-          onDeleteSeries={task => act(task, deleteSeries)} onAdd={() => setDialog("task")} />
+          onDeleteSeries={task => act(task, deleteSeries)} />
       </section>
     </div>
     </>}
-    {dialog === "manage-types" && <TypeManager types={types} onSave={updateType} onClose={() => setDialog(null)} />}
+    {dialog === "manage-types" && <TypeManager types={types} onSave={updateType} onClose={() => setDialog(null)} onNewType={() => setDialog("type")} />}
     {dialog && dialog !== "manage-types" && <TaskDialog key={dialog.task?.id || dialog} task={dialog.task} selected={selected} types={types} typesOnly={dialog === "type"} onClose={() => setDialog(null)}
       onCreateType={addType} onSave={async form => {
         const task = dialog.task ? await editTask(dialog.task.id, form) : await addTask(form);

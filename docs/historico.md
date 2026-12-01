@@ -17,6 +17,53 @@ data, a branch e o commit (quando houver). Mudanças só planejadas ficam em
 O horário de notificação das regulares já é guardado, mas o envio dos lembretes
 ainda não existe.
 
+## 01/12/2026
+
+### Novo dashboard de Desempenho
+
+Branch `desenvolvimento`. Regras em [Desempenho](funcional/desempenho.md).
+
+- A tela **Desempenho** deixou de ser uma coluna que rola e virou um dashboard
+  que cabe numa tela só no computador: cinco indicadores no topo (concluídas,
+  dias seguidos, hábitos, atrasadas e próximos 7 dias, com variação e
+  minigráfico), o gráfico de **Atividade por semana** (pontuais e hábitos
+  empilhados, com a média), **Foco agora** (pendências por urgência), a tabela
+  de **Hábitos** e **Temas** (rosca e taxa por tipo).
+- Saíram o filtro de período e os indicadores antigos (anel, gráfico de 7 dias e
+  prioridades). No celular, os cartões ficam empilhados.
+- **Por dentro:** novo `model/insights.js`, com testes.
+
+### Um botão de adicionar, tipos junto dos tipos e ícones sem Dojo/MTAI
+
+Branch `desenvolvimento`. Regras em [Agenda](funcional/agenda.md) e
+[Tipos](funcional/tipos.md).
+
+- **Adicionar:** sai o **Nova tarefa** do topo. Fica um botão só, **Adicionar**,
+  no título da lista, que diz a data ("Adicionar hoje", "Adicionar qui, 10
+  dez"). No calendário, o dia selecionado mostra um **+**; tocar de novo nele, ou
+  dar dois cliques num dia, abre a nova tarefa já nessa data. A lista vazia só
+  aponta para o botão.
+- **Tipos:** sai o menu **Tipos** do topo. Acima da fileira de tipos do
+  calendário há um título **Tipos** com **Novo tipo** e **Editar tipos**. No
+  celular, um botão de ajustes ao lado do filtro de tipos abre Editar tipos, que
+  ganhou o chip **Novo tipo**.
+- **Ícones dos tipos:** saiu o grupo de sugestão Dojo/MTAI. Os ícones foram para
+  outros grupos (Artes marciais e Faixa em Físico; Templo em Espiritual; Foco,
+  Disciplina e Conquistas em Pessoal). Os identificadores não mudaram, então
+  tipos que já usam esses ícones continuam iguais.
+
+### Instalação do servidor sem compilar o SQLite
+
+Branch `desenvolvimento`.
+
+- **Por dentro:** o `better-sqlite3` 13 já traz o binário pronto para Windows,
+  Linux e macOS, mas o npm ainda tentava compilá-lo com `node-gyp`, o que exige
+  o Visual Studio com C++ e fazia `npm run setup` falhar. O `setup` e o
+  `npm ci` do `Dockerfile` passam a instalar o servidor com `--ignore-scripts`
+  (nenhuma outra dependência do servidor usa scripts). Verificado com Node 24 e
+  Node 26. Ao instalar o servidor à mão, use
+  `npm --prefix server install --ignore-scripts`.
+
 ## 24/11/2026
 
 ### Atividades habituais, painel de hábitos e novas janelas

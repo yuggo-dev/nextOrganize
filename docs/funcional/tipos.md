@@ -6,7 +6,8 @@ está em [Tipos: técnico](../tecnico/dominios/tipos.md).
 
 ## Criar e escolher
 
-O menu **Tipos → Novo tipo** abre o formulário. A janela de nova tarefa também
+O botão **Novo tipo**, no título **Tipos** acima da fileira de tipos do
+calendário (ou dentro de Editar tipos), abre o formulário. A janela de nova tarefa também
 permite criar um tipo (chip **Novo tipo**) e retornar ao cadastro com o tipo
 recém-criado selecionado. As cores aparecem na borda e no marcador da tarefa e
 nos dias do calendário.
@@ -22,7 +23,8 @@ seletor de ícones.
 
 ## Personalizar um tipo existente
 
-A opção **Tipos → Personalizar tipos** da agenda escolhe o tipo numa fileira de
+O botão **Editar tipos** (no celular, o botão de ajustes ao lado do filtro de
+tipos da lista) abre Personalizar tipos, que escolhe o tipo numa fileira de
 chips e abre o mesmo formulário usado na criação, para mudar nome, cor e ícone.
 As mudanças valem para todas as atividades do tipo e aparecem na hora nas tarefas
 carregadas. Renomear um tipo inicial não faz o app recriá-lo depois.
@@ -35,10 +37,9 @@ na cor escolhida.
 | Contexto | Exemplos do seletor |
 | --- | --- |
 | Trabalho | Maleta, computador, resultados, projetos, empresa |
-| Físico | Musculação, corrida, condicionamento, ciclismo, natação |
-| Espiritual | Meditação, oração, equilíbrio, fé, paz, luz |
-| Pessoal | Pessoa, casa, família, autocuidado, pausa |
-| Dojo/MTAI | Quimono, faixa, dojo, disciplina, evolução, foco |
+| Físico | Musculação, corrida, condicionamento, ciclismo, natação, artes marciais, faixa |
+| Espiritual | Meditação, oração, equilíbrio, fé, paz, luz, templo |
+| Pessoal | Pessoa, casa, família, autocuidado, pausa, foco, disciplina, conquistas |
 | Estudos | Formação, leitura, programação, aprendizado, escrita |
 | Outros contextos | Alimentação, finanças, viagens, música, criatividade, lazer, saúde, animais, natureza, manutenção, compromissos, energia, aventura e crescimento |
 

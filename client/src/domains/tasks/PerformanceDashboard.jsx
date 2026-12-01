@@ -1,140 +1,192 @@
-import { useState } from 'react';
-import { FiActivity, FiTrendingUp, FiCheckCircle, FiClock, FiAlertCircle, FiCalendar, FiLayers, FiFlag, FiChevronLeft, FiChevronRight, FiTarget, FiMinusCircle, FiRepeat, FiZap, FiAward, FiStar } from 'react-icons/fi';
+import { FiActivity, FiCheckCircle, FiCalendar, FiLayers, FiFlag, FiTarget, FiRepeat, FiZap, FiAward, FiStar, FiTrendingUp, FiTrendingDown, FiAlertTriangle, FiAlertCircle, FiCheck, FiClock, FiInbox, FiBarChart2 } from 'react-icons/fi';
 import TypeIcon from '../task-types/icons.jsx';
-import { buildPerformance } from './model/performance.js';
-import { isoDate } from './model/schedule.js';
-import { buildHabits, isHabit } from './model/habits.js';
+import { buildHabits } from './model/habits.js';
+import { buildActivity, buildFocus, buildHabitInsights, buildThemes } from './model/insights.js';
 
 const weekdayShort = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const statusLabel = { done: 'feito', missed: 'não feito', pending: 'hoje, em aberto', off: 'fora da programação' };
+const weekdayLong = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const statusLabel = { done: 'feito', missed: 'não feito', pending: 'hoje, em aberto', off: 'fora da programação', partial: 'parte feita' };
+const priorityLabel = { 1: 'Alta', 2: 'Média', 3: 'Baixa' };
+const shown = value => value === null || value === undefined ? '—' : `${value}%`;
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+const shortDate = iso => iso.split('-').reverse().slice(0, 2).join('/');
+const decimal = value => value.toLocaleString('pt-BR');
+// Linhas por lista para caber sem rolar; o resto vira "E mais N".
+const ROWS = 4;
+const fit = list => list.length > ROWS ? list.slice(0, ROWS - 1) : list;
 
 function habitSchedule(habit) {
   if (habit.recurrence !== 'weekly' || habit.recurrence_days.length === 7) return 'Todo dia';
   return [...habit.recurrence_days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(day => weekdayShort[day]).join(' · ');
 }
 
-// Hábitos: tarefas diárias e semanais, com consistência, sequência e as últimas
-// quatro semanas. Ficam fora dos indicadores gerais, que contam só as pontuais.
-function HabitsPanel({ habits }) {
-  const { consistency, perfectDays, activeDays, bestCurrent, todayDone, todayTotal, weekdays, windowDays } = habits;
-  const strongest = weekdays.filter(day => day.rate !== null).sort((a, b) => b.rate - a.rate)[0];
-  return <section className="performance-panel insight-panel insight-habits" aria-labelledby="habits-title">
-    <div className="insight-panel-heading"><span className="insight-section-icon"><FiRepeat aria-hidden="true" /></span><div><h2 id="habits-title">Hábitos</h2><p>Atividades habituais nos últimos {windowDays} dias</p></div><span className="insight-count">{habits.habits.length} hábitos</span></div>
-    {!habits.habits.length ? <div className="insight-empty"><FiRepeat aria-hidden="true" /><p>Nenhum hábito ainda.</p><span>Crie uma tarefa com repetição diária ou em dias da semana.</span></div> : <>
-      <div className="habit-summary">
-        <div className="habit-stat habit-stat-main"><FiTrendingUp aria-hidden="true" /><span>Consistência</span><strong>{consistency ?? '—'}{consistency !== null && '%'}</strong><small>{habits.done} de {habits.expected} dias cumpridos</small></div>
-        <div className="habit-stat"><FiZap aria-hidden="true" /><span>Maior sequência atual</span><strong>{bestCurrent ? bestCurrent.streak : 0}</strong><small>{bestCurrent ? bestCurrent.title : 'Comece hoje uma sequência'}</small></div>
-        <div className="habit-stat"><FiStar aria-hidden="true" /><span>Dias perfeitos</span><strong>{perfectDays}</strong><small>de {activeDays} dias com hábitos</small></div>
-        <div className="habit-stat"><FiCheckCircle aria-hidden="true" /><span>Hoje</span><strong>{todayDone}/{todayTotal}</strong><small>{todayTotal && todayDone === todayTotal ? 'Todos os hábitos feitos!' : 'hábitos feitos hoje'}</small></div>
-      </div>
-      <div className="habit-list">
-        {habits.habits.map(habit => <div className="habit-row" key={habit.id} style={{ '--habit-color': habit.color }}>
-          <span className="habit-icon"><TypeIcon icon={habit.icon} name={habit.category} /></span>
-          <div className="habit-name"><strong title={habit.title}>{habit.title}</strong><span>{habitSchedule(habit)}</span></div>
-          <div className="habit-days" role="img" aria-label={`${habit.title}: ${habit.done} de ${habit.expected} dias cumpridos nos últimos ${windowDays} dias`}>
-            {habit.days.map(day => <i key={day.date} className={`habit-day is-${day.status}`} title={`${day.date.split('-').reverse().join('/')}: ${statusLabel[day.status]}`} />)}
-          </div>
-          <div className="habit-streak" title={`Sequência atual de ${habit.streak}; recorde de ${habit.best}`}><span><FiZap aria-hidden="true" />{habit.streak}</span><small><FiAward aria-hidden="true" />{habit.best}</small></div>
-          <b className="habit-rate">{habit.rate ?? '—'}{habit.rate !== null && '%'}</b>
-        </div>)}
-      </div>
-      <div className="habit-weekdays" aria-label="Consistência por dia da semana">
-        <span className="habit-weekdays-title">Por dia da semana{strongest ? ` · mais forte: ${weekdayShort[strongest.index]}` : ''}</span>
-        <div>{[1, 2, 3, 4, 5, 6, 0].map(index => weekdays[index]).map(day => <div key={day.index} className="habit-weekday" title={day.rate === null ? 'Sem hábitos programados' : `${day.done} de ${day.expected} cumpridos`}>
-          <div className="habit-weekday-bar"><span style={{ height: `${day.rate ?? 0}%` }} /></div>
-          <small>{weekdayShort[day.index]}</small><b>{day.rate === null ? '—' : `${day.rate}%`}</b>
-        </div>)}</div>
-      </div>
-    </>}
-  </section>;
+// Faixa de cor: boa a partir de 70%, média de 40% a 69%, baixa abaixo.
+const scoreTone = value => value === null || value === undefined ? 'none' : value >= 70 ? 'good' : value >= 40 ? 'fair' : 'low';
+
+// Prazo de uma pendência em texto curto: "há 3 dias", "Hoje 14:00", "Amanhã", "Sex 27".
+function dueLabel(item) {
+  if (item.days === null) return 'Sem data';
+  if (item.days < 0) return `há ${plural(-item.days, 'dia', 'dias')}`;
+  if (item.days === 0) return item.due_time ? `Hoje ${item.due_time}` : 'Hoje';
+  if (item.days === 1) return 'Amanhã';
+  const date = new Date(`${item.due}T12:00:00`);
+  return `${weekdayShort[date.getDay()]} ${date.getDate()}`;
 }
 
-function Metric({Icon,label,value,detail,tone,progress,total}) {
-  return <article className={`insight-metric metric-${tone}`}>
-    <span className="insight-metric-icon"><Icon aria-hidden="true" /></span>
-    <div className="insight-metric-copy"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>
-    <progress value={progress} max={Math.max(1,total)} aria-label={`${label}: ${progress} de ${total} atividades`} />
+// Variação com seta e cor; `unit` é " pts" (pontos percentuais) ou "%".
+function Delta({ value, label, unit = ' pts' }) {
+  if (value === null || value === undefined) return <span className="dash-delta is-flat">sem comparação</span>;
+  const Icon = value > 0 ? FiTrendingUp : value < 0 ? FiTrendingDown : FiActivity;
+  return <span className={`dash-delta ${value === 0 ? 'is-flat' : value > 0 ? 'is-up' : 'is-down'}`}>
+    <Icon aria-hidden="true" />{value > 0 ? '+' : ''}{value}{unit}{label ? <small> {label}</small> : null}
+  </span>;
+}
+
+// Minigráfico de barras dos cartões de indicador.
+function Spark({ values }) {
+  const max = Math.max(1, ...values);
+  return <span className="dash-spark" aria-hidden="true">
+    {values.map((value, index) => <i key={index} className={index === values.length - 1 ? 'is-last' : ''} style={{ height: `${Math.max(6, value / max * 100)}%` }} />)}
+  </span>;
+}
+
+function Kpi({ Icon, label, value, detail, tone = 'accent', spark }) {
+  return <article className={`dash-kpi tone-${tone}`}>
+    <div className="dash-kpi-head"><span className="dash-kpi-icon"><Icon aria-hidden="true" /></span><span>{label}</span></div>
+    <div className="dash-kpi-main"><strong>{value}</strong>{spark}</div>
+    <div className="dash-kpi-detail">{detail}</div>
   </article>;
 }
 
-export default function PerformanceDashboard({ tasks, now, loading }) {
-  const [period, setPeriod] = useState('all');
-  const [typePage, setTypePage] = useState(0);
-  // Indicadores gerais: só as pontuais. Hábitos têm painel próprio.
-  const data = buildPerformance(tasks.filter(task => !isHabit(task)), now, period);
-  const habits = buildHabits(tasks, now);
-  const pageCount = Math.max(1, Math.ceil(data.types.length / 4));
-  const currentPage = Math.min(typePage, pageCount - 1);
-  const groups = data.types.slice(currentPage * 4, currentPage * 4 + 4);
-  const completedAngle = data.total ? data.completed / data.total * 360 : 0;
-  const scheduledAngle = data.total ? data.scheduled / data.total * 360 : 0;
-  const overdueEnd = completedAngle + scheduledAngle + (data.total ? data.overdue / data.total * 360 : 0);
-  const chartMax = Math.max(1, ...data.days.map(day => day.total));
-  const rate = data.total ? `${data.completionRate}%` : '—';
+function Card({ id, title, subtitle, Icon, action, children }) {
+  return <section className={`dash-card dash-${id}`} aria-labelledby={`dash-${id}-title`}>
+    <header className="dash-card-head">
+      <span className="dash-card-icon"><Icon aria-hidden="true" /></span>
+      <div className="dash-card-title"><h2 id={`dash-${id}-title`}>{title}</h2>{subtitle && <p title={subtitle}>{subtitle}</p>}</div>
+      {action && <div className="dash-card-action">{action}</div>}
+    </header>
+    <div className="dash-card-body">{children}</div>
+  </section>;
+}
 
-  return <section className="performance-view insights-view" aria-label="Dashboard de desempenho" aria-busy={loading}>
-    <header className="insights-header">
-      <div className="insights-identity"><span className="insights-header-icon"><FiActivity aria-hidden="true" /></span><div><span className="insights-eyebrow">SEU RITMO EM PERSPECTIVA</span><h1>Desempenho</h1><p>Seu progresso, tema por tema.</p></div></div>
-      <label className="insights-period"><FiCalendar aria-hidden="true" /><span>Período por prazo<select value={period} onChange={event=>{setPeriod(event.target.value);setTypePage(0);}}><option value="all">Todo o histórico</option><option value="month">Este mês</option><option value="week">Últimos 7 dias</option></select></span></label>
+function Empty({ Icon, title, detail }) {
+  return <div className="dash-empty"><Icon aria-hidden="true" /><p>{title}</p><span>{detail}</span></div>;
+}
+
+export default function PerformanceDashboard({ tasks, now, loading }) {
+  if (loading) return <section className="performance-view dash-view" aria-busy="true"><div className="empty-state" role="status">Carregando indicadores…</div></section>;
+
+  const habits = buildHabits(tasks, now);
+  const habitInsights = buildHabitInsights(habits);
+  const focus = buildFocus(tasks, now);
+  const activity = buildActivity(tasks, now);
+  const themes = buildThemes(tasks, now);
+
+  const overdueItems = focus.items.filter(item => item.overdue);
+  const avgDelay = overdueItems.length ? Math.round(overdueItems.reduce((sum, item) => sum - item.days, 0) / overdueItems.length * 10) / 10 : 0;
+  const chartMax = Math.max(1, ...activity.series.map(week => week.total));
+  // Fatias da rosca de temas (concluídas nos últimos 28 dias).
+  let angle = 0;
+  const slices = themes.themes.filter(theme => theme.done).map(theme => {
+    const from = angle;
+    angle += theme.done / Math.max(1, themes.done) * 360;
+    return `${theme.color} ${from}deg ${angle}deg`;
+  });
+
+  return <section className="performance-view dash-view" aria-label="Dashboard de desempenho">
+    <header className="dash-header">
+      <div className="dash-identity"><span className="insights-header-icon"><FiActivity aria-hidden="true" /></span><div><h1>Desempenho</h1><p>Suas tarefas e hábitos nas últimas 12 semanas</p></div></div>
     </header>
 
-    {loading ? <div className="empty-state" role="status">Carregando indicadores…</div> : <>
-      <div className="insights-metrics">
-        <Metric Icon={FiTrendingUp} label="Taxa de conclusão" value={rate} detail={`${data.total} pontuais no período`} tone="rate" progress={data.completed} total={data.total} />
-        <Metric Icon={FiCheckCircle} label="Concluídas" value={data.completed} detail="Cada conclusão é um passo" tone="completed" progress={data.completed} total={data.total} />
-        <Metric Icon={FiClock} label="Em aberto" value={data.open} detail={`${data.scheduled} sem atraso`} tone="open" progress={data.open} total={data.total} />
-        <Metric Icon={FiAlertCircle} label="Atrasadas" value={data.overdue} detail={data.overdue ? 'Você pode reorganizar os prazos' : 'Nenhuma pendência atrasada'} tone="overdue" progress={data.overdue} total={data.total} />
-      </div>
+    <div className="dash-kpis">
+      <Kpi Icon={FiCheckCircle} label="Concluídas em 4 semanas" tone="success" value={activity.recent}
+        spark={<Spark values={activity.series.map(week => week.total)} />}
+        detail={<Delta value={activity.change} unit="%" label="vs. 4 anteriores" />} />
+      <Kpi Icon={FiZap} label="Dias seguidos" tone="warm" value={activity.streak}
+        detail={<>Recorde <b>{activity.best}</b> · {shown(activity.activeRate)} dias ativos</>} />
+      <Kpi Icon={FiRepeat} label="Hábitos" tone={scoreTone(habits.consistency) === 'low' ? 'warm' : 'success'} value={shown(habits.consistency)}
+        spark={<Spark values={activity.series.map(week => week.habits)} />}
+        detail={<><Delta value={habitInsights.delta} label="vs. 2 semanas antes" /></>} />
+      <Kpi Icon={FiAlertCircle} label="Atrasadas" tone={focus.overdue ? 'danger' : 'success'} value={focus.overdue}
+        detail={focus.overdue ? <>Atraso médio <b>{decimal(avgDelay)} {avgDelay === 1 ? 'dia' : 'dias'}</b></> : 'Nada passou do prazo'} />
+      <Kpi Icon={FiInbox} label="Próximos 7 dias" tone="accent" value={focus.today + focus.soon}
+        detail={<><b>{focus.today}</b> para hoje · <b>{focus.high}</b> de alta prioridade</>} />
+    </div>
 
-      <HabitsPanel habits={habits} />
-
-      <div className="performance-grid insights-grid">
-        <section className="performance-panel insight-panel insight-overview" aria-labelledby="completion-title">
-          <div className="insight-panel-heading"><span className="insight-section-icon"><FiTarget aria-hidden="true" /></span><div><h2 id="completion-title">Atividades pontuais</h2><p>Seu ponto de partida para o próximo passo</p></div></div>
-          <div className="completion-content">
-            <div className="completion-ring" role="img" aria-label={`${data.completed} concluídas, ${data.scheduled} abertas sem atraso, ${data.overdue} atrasadas e ${data.missed} não feitas`}
-              style={{ background: data.total ? `conic-gradient(var(--success) 0deg ${completedAngle}deg, var(--accent) ${completedAngle}deg ${completedAngle + scheduledAngle}deg, var(--overdue) ${completedAngle + scheduledAngle}deg ${overdueEnd}deg, var(--muted) ${overdueEnd}deg 360deg)` : 'var(--line)' }}>
-              <div><strong>{rate}</strong><span>{data.total ? 'concluídas' : 'Sem atividades'}</span></div>
-            </div>
-            <div className="insight-status-list">
-              {[{label:'Concluídas',value:data.completed,Icon:FiCheckCircle,tone:'completed'},{label:'Sem atraso',value:data.scheduled,Icon:FiClock,tone:'open'},{label:'Atrasadas',value:data.overdue,Icon:FiAlertCircle,tone:'overdue'},...(data.missed ? [{label:'Não feitas',value:data.missed,Icon:FiMinusCircle,tone:'missed'}] : [])].map(item=><div key={item.tone} className={`insight-status metric-${item.tone}`}><item.Icon aria-hidden="true" /><span>{item.label}</span><strong>{item.value}</strong></div>)}
-            </div>
-          </div>
-          <p className="insight-note"><FiActivity aria-hidden="true" />{!data.total ? 'Suas atividades aparecerão aqui assim que você começar.' : data.completed === data.total ? 'Tudo concluído neste período. Boa conquista!' : `${data.completed} concluídas. Continue no seu ritmo.`}</p>
-        </section>
-
-        <section className="performance-panel insight-panel insight-types" aria-labelledby="types-performance-title">
-          <div className="insight-panel-heading"><span className="insight-section-icon"><FiLayers aria-hidden="true" /></span><div><h2 id="types-performance-title">Seu progresso por tema</h2><p>Os ícones e as cores dos seus tipos</p></div><span className="insight-count">{data.types.length} tipos</span></div>
-          <div className="insight-type-list">
-            {groups.length ? groups.map(group=><div className="insight-type-row" key={group.id} style={{'--theme-color':group.color}}>
-              <span className="insight-type-icon"><TypeIcon icon={group.icon} name={group.name} /></span>
-              <div className="insight-type-body"><div><strong title={group.name}>{group.name}</strong><span>{group.completed}/{group.total} <small>concluídas</small></span></div><progress value={group.completed} max={group.total} style={{'--progress-color':group.color}} aria-label={`${group.name}, ${group.completed} de ${group.total} concluídas`} /></div>
-              <b className="insight-type-rate">{Math.round(group.completed/group.total*100)}%</b>
-            </div>) : <div className="insight-empty"><FiLayers aria-hidden="true" /><p>Nenhuma atividade neste período.</p><span>Escolha outro período para ver seus temas.</span></div>}
-          </div>
-          {pageCount>1 && <div className="performance-pagination"><button type="button" aria-label="Tipos anteriores" disabled={currentPage===0} onClick={()=>setTypePage(currentPage-1)}><FiChevronLeft aria-hidden="true" /></button><span>{currentPage+1} / {pageCount}</span><button type="button" aria-label="Próximos tipos" disabled={currentPage===pageCount-1} onClick={()=>setTypePage(currentPage+1)}><FiChevronRight aria-hidden="true" /></button></div>}
-        </section>
-
-        <section className="performance-panel insight-panel insight-week" aria-labelledby="week-performance-title">
-          <div className="insight-panel-heading"><span className="insight-section-icon"><FiCalendar aria-hidden="true" /></span><div><h2 id="week-performance-title">Prazos nos últimos 7 dias</h2><p>Atividades agrupadas pela data de prazo</p></div></div>
-          <div className="chart-legend"><span><i className="status-dot status-completed" />Concluídas</span><span><i className="status-dot status-scheduled" />Abertas</span></div>
-          <div className="weekly-chart">
-            {data.days.map(day=><div className={`weekly-column${day.due === isoDate(now) ? ' is-today' : ''}`} key={day.due} role="img" aria-label={`${day.date.toLocaleDateString('pt-BR')}, ${day.total} atividades com prazo, ${day.completed} concluídas`}>
-              <div className="weekly-bar-space" title={`${day.total} atividades · ${day.completed} concluídas`}><span className="weekly-total">{day.total}</span><div className="weekly-bar" style={{height:`${day.total/chartMax*100}%`}}><span style={{height:`${day.total?day.completed/day.total*100:0}%`}} /></div></div>
-              <span className="weekly-day">{day.due === isoDate(now) ? 'Hoje' : day.date.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span><span className="insight-chart-date">{day.date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>
+    <div className="dash-grid">
+      <Card id="activity" Icon={FiBarChart2} title="Atividade por semana" subtitle="Concluídas: pontuais pelo prazo e hábitos pelo dia"
+        action={<div className="dash-legend"><span><i className="is-tasks" />Pontuais</span><span><i className="is-habits" />Hábitos</span><span><i className="is-average" />Média</span></div>}>
+        <div className="dash-chart" role="img" aria-label={`Concluídas por semana nas últimas ${activity.weeks} semanas; média de ${decimal(activity.average)} por semana`}>
+          <div className="dash-chart-plot">
+            {activity.average > 0 && <span className="dash-chart-average" style={{ bottom: `${activity.average / chartMax * 100}%` }}><b>{decimal(activity.average)}</b></span>}
+            {activity.series.map(week => <div key={week.start} className={`dash-chart-col${week.current ? ' is-current' : ''}`}
+              title={`${shortDate(week.start)} a ${shortDate(week.end)}: ${week.tasks} pontuais, ${week.habits} hábitos`}>
+              <span className="dash-chart-value">{week.total || ''}</span>
+              <div className="dash-chart-stack" style={{ height: `${week.total / chartMax * 100}%` }}>
+                <i className="is-tasks" style={{ flexGrow: week.tasks }} />
+                <i className="is-habits" style={{ flexGrow: week.habits }} />
+              </div>
             </div>)}
           </div>
-        </section>
+          <div className="dash-chart-axis">{activity.series.map(week => <span key={week.start} className={week.current ? 'is-current' : ''}>{week.current ? 'Agora' : shortDate(week.start)}</span>)}</div>
+        </div>
+        <p className="dash-foot">
+          {activity.bestWeek && <span><FiStar aria-hidden="true" />Melhor semana: <b>{activity.bestWeek.total}</b> ({shortDate(activity.bestWeek.start)})</span>}
+          {activity.bestWeekday && <span><FiCalendar aria-hidden="true" />Dia mais forte: <b>{weekdayLong[activity.bestWeekday.index]}</b> ({decimal(activity.bestWeekday.average)}/dia)</span>}
+          <span><FiCheck aria-hidden="true" />Total: <b>{activity.total}</b> em {activity.weeks} semanas</span>
+        </p>
+      </Card>
 
-        <section className="performance-panel insight-panel insight-priorities" aria-labelledby="priority-performance-title">
-          <div className="insight-panel-heading"><span className="insight-section-icon"><FiFlag aria-hidden="true" /></span><div><h2 id="priority-performance-title">Foco por prioridade</h2><p>Concluídas em relação ao total do período</p></div></div>
-          <div className="insight-priority-list">
-            {data.priorities.map(priority=><div className={`insight-priority-row insight-priority-${priority.id}`} key={priority.id}>
-              <span className="insight-priority-icon"><FiFlag aria-hidden="true" /></span><div><div className="insight-priority-label"><strong>{priority.name}</strong><span>{priority.completed}/{priority.total}</span></div><progress value={priority.completed} max={Math.max(1,priority.total)} aria-label={`Prioridade ${priority.name.toLowerCase()}, ${priority.completed} de ${priority.total} concluídas`} /></div>
+      <Card id="focus" Icon={FiTarget} title="Foco agora" subtitle={`Atrasadas, hoje e próximos 7 dias${focus.later ? ` · ${focus.later} depois` : ''}`}
+        action={<span className={`dash-pill${focus.overdue ? ' is-danger' : ''}`}>{plural(focus.items.length, 'pendência', 'pendências')}</span>}>
+        {!focus.items.length ? <Empty Icon={FiCheckCircle} title="Tudo em dia." detail="Nada pendente para os próximos 7 dias." /> : <ul className="dash-list">
+          {fit(focus.items).map(item => <li key={item.id} className={`dash-focus-row is-${item.group}`} style={{ '--row-color': item.color }}>
+            <span className="dash-row-icon"><TypeIcon icon={item.icon} name={item.type} /></span>
+            <div className="dash-row-name"><strong title={item.title}>{item.title}</strong><span>{item.type} · <em className={`dash-priority priority-${item.priority}`}><FiFlag aria-hidden="true" />{priorityLabel[item.priority] || '—'}</em></span></div>
+            <span className="dash-due">{item.overdue ? <FiAlertCircle aria-hidden="true" /> : <FiClock aria-hidden="true" />}{dueLabel(item)}</span>
+          </li>)}
+          {focus.items.length > ROWS && <li className="dash-more">E mais {plural(focus.items.length - ROWS + 1, 'pendência', 'pendências')}: {focus.items.slice(ROWS - 1).map(item => item.title).join(', ')}</li>}
+        </ul>}
+      </Card>
+
+      <Card id="habits" Icon={FiRepeat} title="Hábitos" subtitle={`Últimos ${habits.windowDays} dias · ${habits.perfectDays}/${habits.activeDays} dias perfeitos · ${habitInsights.checkIns} check-ins · hoje ${habits.todayDone}/${habits.todayTotal}`}
+        action={habitInsights.atRisk.length ? <span className="dash-pill is-danger" title="Sequência em andamento ainda não feita hoje"><FiAlertTriangle aria-hidden="true" />{habitInsights.atRisk[0].title} em risco</span>
+          : habitInsights.weakest ? <span className="dash-pill" title="Menor taxa nos últimos 28 dias"><FiTarget aria-hidden="true" />Reforçar: {habitInsights.weakest.title}</span> : null}>
+        {!habits.habits.length ? <Empty Icon={FiRepeat} title="Nenhum hábito ainda." detail="Crie uma atividade habitual, diária ou em dias da semana." /> : <div className="dash-table" role="table" aria-label="Hábitos">
+          <div className="dash-table-head" role="row"><span role="columnheader">Hábito</span><span role="columnheader">Últimos 28 dias</span><span role="columnheader">Sequência</span><span role="columnheader">Taxa</span></div>
+          <div className="dash-table-body">
+            {habits.habits.map(habit => <div className="dash-table-row" role="row" key={habit.id} style={{ '--habit-color': habit.color, '--row-color': habit.color }}>
+              <div className="dash-row-main" role="cell"><span className="dash-row-icon"><TypeIcon icon={habit.icon} name={habit.category} /></span>
+                <div className="dash-row-name"><strong title={habit.title}>{habit.title}</strong><span>{habitSchedule(habit)} · {habit.done}/{habit.expected} dias</span></div></div>
+              <div className="dash-days" role="cell" aria-label={`${habit.done} de ${habit.expected} dias cumpridos`}>
+                {habit.days.map(day => <i key={day.date} className={`habit-day is-${day.status}`} title={`${shortDate(day.date)}: ${statusLabel[day.status]}`} />)}
+              </div>
+              <span className="dash-streak" role="cell" title={`Sequência atual ${habit.streak}; recorde ${habit.best}`}><FiZap aria-hidden="true" />{habit.streak}<small><FiAward aria-hidden="true" />{habit.best}</small></span>
+              <div className="dash-rate" role="cell"><b className={`score-${scoreTone(habit.rate)}`}>{shown(habit.rate)}</b><i style={{ '--share': `${habit.rate ?? 0}%` }} /></div>
             </div>)}
           </div>
-        </section>
-      </div>
-    </>}
+        </div>}
+      </Card>
+
+      <Card id="themes" Icon={FiLayers} title="Temas" subtitle={`Concluídas por tipo nos últimos ${themes.windowDays} dias`}
+        action={<span className="dash-pill" title="Feitas sobre feitas e não feitas"><b className={`score-${scoreTone(themes.rate)}`}>{shown(themes.rate)}</b>&nbsp;cumprido</span>}>
+        {!themes.themes.length ? <Empty Icon={FiLayers} title="Nenhuma atividade nos últimos dias." detail="Conclua tarefas e hábitos para ver seus temas." /> : <div className="dash-themes">
+          <div className="dash-donut" role="img" aria-label={`${themes.done} concluídas por tema`} style={{ background: slices.length ? `conic-gradient(${slices.join(', ')})` : 'var(--line)' }}>
+            <div><strong>{themes.done}</strong><span>concluídas</span></div>
+          </div>
+          <ul className="dash-list dash-theme-list">
+            {fit(themes.themes).map(theme => <li key={theme.id} style={{ '--row-color': theme.color }}>
+              <span className="dash-row-icon"><TypeIcon icon={theme.icon} name={theme.name} /></span>
+              <div className="dash-row-name"><strong title={theme.name}>{theme.name}</strong>
+                <span>{theme.done} feitas · {theme.share ?? 0}% do total{theme.overdue ? <em className="is-late"> · {theme.overdue} atras.</em> : ''}</span>
+                <i className="dash-bar" style={{ '--share': `${theme.rate ?? 0}%` }} /></div>
+              <b className={`score-${scoreTone(theme.rate)}`}>{shown(theme.rate)}</b>
+            </li>)}
+            {themes.themes.length > ROWS && <li className="dash-more">E mais {plural(themes.themes.length - ROWS + 1, 'tema', 'temas')}</li>}
+          </ul>
+        </div>}
+        {themes.attention && <p className="dash-foot is-warn"><span><FiAlertTriangle aria-hidden="true" />Pede atenção: <b>{themes.attention.name}</b>, {themes.attention.overdue ? plural(themes.attention.overdue, 'atrasada', 'atrasadas') : `${themes.attention.rate}% cumprido`}</span></p>}
+      </Card>
+    </div>
   </section>;
 }

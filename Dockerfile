@@ -9,7 +9,7 @@ FROM node:24-bookworm-slim AS production
 ENV NODE_ENV=production
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY server/ ./
 WORKDIR /app
 COPY --from=frontend /app/client/dist ./client/dist

@@ -151,9 +151,18 @@ acompanha o dia selecionado, o mesmo da lista:
 - Desempenho: a coluna de hoje destacada no gráfico dos últimos 7 dias, com o
   rótulo "Hoje".
 
-O menu **Tipos** reúne Novo tipo e Personalizar tipos, ao lado de Nova tarefa.
-No celular, a faixa superior fica numa linha só: saudação e data à esquerda e,
-à direita, Tipos e Nova tarefa como botões de ícone.
+Para adicionar uma tarefa há um botão só, **Adicionar**, no título da lista.
+Ele diz o dia que a tarefa vai receber ("Adicionar hoje", "Adicionar amanhã",
+"Adicionar qui, 10 dez") e acompanha o dia escolhido no calendário; nas visões
+7 dias e Em aberto, adiciona para hoje. No calendário, o dia selecionado mostra
+um **+**: tocar de novo nele (ou dar dois cliques em qualquer dia) abre a nova
+tarefa nesse dia.
+
+Os tipos são criados e editados junto deles: acima da fileira de tipos do
+calendário, o título **Tipos** traz os botões **Novo tipo** e **Editar tipos**.
+No celular, onde o calendário fica recolhido, o botão de ajustes ao lado do
+filtro **Todos os tipos** abre Editar tipos, que também tem **Novo tipo**. A
+faixa superior mostra só a saudação e a data.
 O filtro de conclusão (**Ocultar concluídas**) e o progresso do dia ficam no
 painel da direita. O filtro por tipo da lista (**Todos os tipos**) aparece só no
 celular, como uma pílula que fica azul com um tipo escolhido; no computador, o

@@ -1,4 +1,4 @@
-import { FiChevronLeft, FiChevronRight, FiChevronDown, FiCalendar, FiGrid, FiCheckCircle, FiBookmark } from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight, FiChevronDown, FiCalendar, FiGrid, FiCheckCircle, FiBookmark, FiPlus, FiSliders } from 'react-icons/fi';
 import TypeIcon from '../../task-types/icons.jsx';
 import { groupCalendarTypes } from '../model/calendar.js';
 import { calendarDays, isoDate } from '../model/schedule.js';
@@ -11,7 +11,9 @@ const MAX_CHIPS = 3;
 // collapsed/onToggleCollapsed: no celular o calendário é uma aba presa ao pé da
 // tela (só o cabeçalho do mês) que se abre por cima da lista. No computador o
 // botão fica oculto e o calendário, sempre aberto.
-export default function Calendar({ month, selected, today, tasks, onMonthChange, onSelect, types = [], selectedType = '', onTypeFilter, collapsed = false, closing = false, onToggleCollapsed }) {
+// onAdd(date): tocar de novo no dia já selecionado (ou dar dois cliques num dia)
+// abre a janela de nova tarefa nesse dia. O dia selecionado mostra um "+".
+export default function Calendar({ month, selected, today, tasks, onMonthChange, onSelect, onAdd, types = [], selectedType = '', onTypeFilter, onNewType, onManageTypes, collapsed = false, closing = false, onToggleCollapsed }) {
   const byDay = new Map();
   for (const task of tasks) {
     if (!task.due) continue;
@@ -40,6 +42,14 @@ export default function Calendar({ month, selected, today, tasks, onMonthChange,
         </button>}
       </div>
     </div>
+    {/* Criar e editar tipos fica junto dos próprios tipos, num título sempre visível. */}
+    {(onNewType || onManageTypes) && <div className="calendar-types-heading">
+      <span className="calendar-types-title">Tipos</span>
+      <div className="calendar-types-tools">
+        {onNewType && <button type="button" className="calendar-types-tool" onClick={onNewType} title="Criar um tipo com nome, cor e ícone"><FiPlus aria-hidden="true" /> Novo tipo</button>}
+        {onManageTypes && <button type="button" className="calendar-types-tool" onClick={onManageTypes} title="Mudar nome, cor e ícone dos tipos"><FiSliders aria-hidden="true" /> Editar tipos</button>}
+      </div>
+    </div>}
     {types.length > 0 && onTypeFilter && <div className="calendar-type-key" role="group" aria-label="Filtrar agenda por tema">
       <button type="button" className="calendar-theme calendar-theme-all" aria-pressed={!selectedType} onClick={() => onTypeFilter('')}><FiGrid aria-hidden="true" /><span>Todos</span></button>
       <span className="calendar-type-divider" aria-hidden="true" />
@@ -71,11 +81,14 @@ export default function Calendar({ month, selected, today, tasks, onMonthChange,
         const label = date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
         const details = `${entries.length} ${filtered ? 'atividades' : 'pontuais'}, ${completed} concluídas${habits.length ? `, ${habits.length} habituais` : ''}`;
         const preview = entries.length ? `${filtered ? "Atividades" : "Pontuais"}: ${entries.map(task => task.title).join(', ')}` : '';
-        return <button type="button" key={value} onClick={() => onSelect(value)}
+        const isSelected = value === selected;
+        const addHint = onAdd && isSelected ? '\nClique de novo para adicionar uma tarefa' : onAdd ? '\nDois cliques para adicionar uma tarefa' : '';
+        return <button type="button" key={value} onClick={() => isSelected && onAdd ? onAdd(value) : onSelect(value)}
           className={`calendar-day${entries.length ? ' has-tasks' : ''}${date.getMonth() !== month.getMonth() ? ' outside' : ''}${value === today ? ' is-today' : ''}${value === selected ? ' selected' : ''}${allDone ? ' day-complete' : ''}`}
           aria-pressed={value === selected} aria-current={value === today ? 'date' : undefined}
-          aria-label={`${label}, ${details}`} title={`${label}\n${details}${preview ? '\n'+preview : ''}`}>
+          aria-label={`${label}, ${details}${onAdd && isSelected ? '. Ativar de novo adiciona uma tarefa neste dia' : ''}`} title={`${label}\n${details}${preview ? '\n'+preview : ''}${addHint}`}>
           <span className="calendar-cell-heading"><span className="day-number">{date.getDate()}</span>
+            {onAdd && isSelected && <span className="calendar-day-add" aria-hidden="true"><FiPlus /></span>}
             {allDone ? <FiCheckCircle className="month-day-done" aria-hidden="true" /> : entries.length > 0 && <span className="day-task-count" aria-hidden="true">{entries.length - completed}</span>}
           </span>
           <span className="month-day-content" aria-hidden="true">

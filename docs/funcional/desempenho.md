@@ -3,9 +3,48 @@
 Como a tela **Desempenho** funciona para quem usa o app. Os cálculos e arquivos
 estão em [Tarefas: técnico](../tecnico/dominios/tarefas.md#desempenho-e-hábitos).
 
+## Layout
+
+A tela **Desempenho** é um dashboard que cabe numa tela só no computador:
+
+- **Indicadores no topo:** concluídas nas últimas 4 semanas (com a variação
+  contra as 4 anteriores e um minigráfico das 12 semanas), dias seguidos com
+  alguma conclusão (com o recorde e a porcentagem de dias ativos), consistência
+  dos hábitos (com a variação contra as 2 semanas anteriores), atrasadas (com o
+  atraso médio) e pendências dos próximos 7 dias (quantas são para hoje e de
+  alta prioridade).
+- **Atividade por semana:** barras empilhadas das últimas 12 semanas, pontuais
+  em azul e hábitos em verde, com a linha tracejada da média semanal. Embaixo,
+  a melhor semana, o dia da semana mais forte e o total.
+- **Foco agora:** as pendências que pedem ação, das atrasadas (a mais antiga
+  primeiro) às de hoje, dos próximos 7 dias e sem data, com tipo, prioridade e
+  prazo ("há 2 dias", "Hoje 14:00", "Qui 3"). As "não feitas" ficam de fora; o
+  subtítulo diz quantas vencem depois dos 7 dias.
+- **Hábitos:** tabela com cada hábito, a grade dos últimos 28 dias, sequência,
+  recorde e taxa; no título, dias perfeitos, check-ins e hoje, e um selo com o
+  hábito em risco ou o que precisa de reforço.
+- **Temas:** rosca com a divisão das concluídas por tipo nos últimos 28 dias e
+  uma linha por tipo com feitas, peso no total, atrasadas e taxa; embaixo, o
+  tema que pede atenção.
+
+Cada lista mostra até 4 linhas; se houver mais, aparecem 3 e uma linha "E mais
+N". Em telas baixas ou médias o espaçamento diminui e detalhes secundários
+(minigráficos, rosca, subtítulos) somem. No celular, os cartões ficam
+empilhados e a página rola.
+
+### Como os números são contados
+
+O app não guarda quando uma tarefa foi concluída: uma pontual conta no dia do
+**prazo**, e um hábito, no dia da ocorrência. Um dia ativo tem pelo menos uma
+conclusão; hoje ainda vazio não quebra a sequência de dias seguidos. Nos temas,
+a taxa é feitas sobre feitas mais não feitas (pontuais e hábitos do tipo), e
+**Pede atenção** é o tema com mais atrasadas ou, sem atrasadas, o de menor taxa
+entre os que tiveram não feitas. **Em risco** é um hábito com sequência em
+andamento ainda não feito hoje.
+
 ## Hábitos
 
-O painel **Hábitos**, no topo do Desempenho, olha os últimos 28 dias de cada
+A tabela **Hábitos** olha os últimos 28 dias de cada
 atividade habitual, sem depender do filtro de período:
 
 - **Consistência:** dias concluídos dividido pelos dias previstos. Hoje só entra
@@ -17,39 +56,10 @@ atividade habitual, sem depender do filtro de período:
 
 Cada hábito tem uma linha com ícone, nome, programação, uma grade dos 28 dias
 (concluído, não feito, pendente hoje ou sem previsão), a sequência atual, o
-recorde e a taxa. Abaixo, barras mostram a taxa por dia da semana e destacam o
-mais forte.
-
-## Indicadores das pontuais
-
-A taxa de conclusão é o número de tarefas marcadas como concluídas dividido pelo
-total de tarefas do período. A tela também mostra concluídas, em aberto, sem
-atraso e atrasadas; quando houver, mostra ainda as **não feitas** (atividades que
-não contam atraso e cujo dia passou), em cinza no anel e fora de "em aberto". As
-tarefas abertas sem prazo entram no grupo sem atraso. Quando não há atividades,
-a taxa é exibida como um traço. Esses indicadores contam só as **pontuais**; as
-habituais têm o painel próprio acima.
-
-Os filtros **Este mês** e **Últimos 7 dias** usam a data de prazo. O segundo
-considera o dia atual e os seis dias anteriores. **Todo o histórico** inclui
-também tarefas sem prazo. Os gráficos usam o estado atual de conclusão de cada
-tarefa. O gráfico de prazos agrupa atividades pela data prevista de conclusão.
-
-Os tipos são paginados em grupos de quatro. A conclusão por prioridade usa a
-mesma seleção de período.
+recorde e a taxa. 
 
 ## Visual no estilo da agenda
 
-A tela Desempenho usa a mesma área ampliada, cores e linguagem de ícones da
-agenda. Os quatro indicadores possuem símbolos próprios para taxa de conclusão,
-concluídas, abertas e atrasadas. Os tipos usam o ícone personalizado e sua cor no
-painel de progresso por tema, mantendo a paginação de quatro tipos.
-
-A visão geral, o gráfico dos últimos sete dias e a distribuição por prioridade
-continuam usando as mesmas regras e o mesmo filtro por data de prazo. As barras
-mostram valores reais, sem estimativas de crescimento. A coluna de hoje fica
-destacada no gráfico dos últimos 7 dias, com o rótulo "Hoje".
-
-Em telas grandes, os painéis ficam em duas colunas; em telas pequenas, ficam
-empilhados com rolagem vertical. A altura mínima dos gráficos evita comprimir
-indicadores e legendas para forçar todos os painéis em uma única tela.
+A tela Desempenho usa as cores e os ícones da agenda. Cada cartão tem uma cor
+própria no ícone. Tarefas, hábitos e
+temas usam o ícone e a cor do tipo.
